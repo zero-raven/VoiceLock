@@ -16,6 +16,9 @@ speechbrain:
   embedding_path: "data/owner_embedding.npy"
   similarity_threshold: 0.75   # Cosine similarity — tune after enrollment
 
+anti_spoof:
+  hf_ratio_threshold: 0.10     # Reject audio with high-frequency energy at/above this ratio
+
 oled:
   i2c_address: 0x3C   # Default SSD1306 I2C address
   width: 128
