@@ -1,0 +1,25 @@
+# VoiceLock — Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# --- Core audio ---
+sounddevice>=0.4.6          # Microphone recording via PortAudio
+numpy>=1.24.0               # Numeric arrays for audio and embeddings
+
+# --- Offline ASR (Vosk) ---
+vosk>=0.3.45                # Offline speech recognition engine
+# Model must be downloaded separately:
+#   https://alphacephei.com/vosk/models  →  vosk-model-small-en-us-0.22
+#   Extract to:  models/vosk-model-small-en-us/
+
+# --- Speaker verification (SpeechBrain ECAPA-TDNN) ---
+speechbrain==1.1.0
+torch==2.6.0                # CPU-only build is fine on Raspberry Pi
+torchaudio==2.6.0
+
+# --- OLED display ---
+adafruit-circuitpython-ssd1306>=2.12.0
+adafruit-blinka>=8.0.0      # Hardware abstraction layer for CircuitPython libs
+Pillow>=10.0.0              # Image rendering for OLED framebuffer
+
+# --- Config ---
+PyYAML>=6.0

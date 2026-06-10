@@ -1,0 +1,30 @@
+# VoiceLock Configuration
+# All tunable parameters are centralized here.
+
+audio:
+  sample_rate: 48000        # Hz — Vosk and SpeechBrain both require 16kHz
+  channels: 1               # Mono
+  sample_width: 2           # 16-bit PCM (bytes per sample)
+  record_seconds: 3         # Duration of each recording
+  temp_wav_path: "data/temp_recording.wav"
+
+vosk:
+  model_path: "models/vosk-model-small-en-us"   # Download from alphacephei.com/vosk/models
+
+speechbrain:
+  model_name: "speechbrain/spkrec-ecapa-voxceleb"  # HuggingFace pretrained ECAPA-TDNN
+  embedding_path: "data/owner_embedding.npy"
+  similarity_threshold: 0.75   # Cosine similarity — tune after enrollment
+
+oled:
+  i2c_address: 0x3C   # Default SSD1306 I2C address
+  width: 128
+  height: 64
+  font_size: 16
+
+challenge:
+  num_digits: 3
+  digit_range: [0, 9]   # Inclusive
+
+enrollment:
+  wav_dir: "data/enrollment_wavs"   # Place owner WAV files here
