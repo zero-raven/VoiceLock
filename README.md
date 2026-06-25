@@ -21,7 +21,7 @@ voicelock/
 │   ├── digit_recognizer.py    # Vosk offline ASR → digit list
 │   ├── speaker_verifier.py    # SpeechBrain ECAPA-TDNN enroll + verify
 │   ├── auth_pipeline.py       # Orchestrates the full pipeline → AuthResult
-│   └── lock_controller.py     # GPIO relay/LED control (stub — not in MVP)
+│   └── lock_controller.py     # GPIO relay/LED control
 ├── data/
 │   ├── enrollment_wavs/       # Place owner WAV files here
 │   └── owner_embedding.npy    # Generated after enrollment
@@ -64,31 +64,40 @@ pip install -r requirements.txt
 ```bash
 mkdir -p models
 cd models
-wget https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.22.zip
-unzip vosk-model-small-en-us-0.22.zip
-mv vosk-model-small-en-us-0.22 vosk-model-small-en-us
+wget https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+unzip vosk-model-small-en-us-0.15.zip
+mv vosk-model-small-en-us-0.15 vosk-model-small-en-us
 ```
 
-### 3. Download the SpeechBrain ECAPA-TDNN model
-The model is downloaded automatically on first run from HuggingFace Hub and cached in `~/.cache/`.  
-To pre-download manually:
+### 3. Pre-cache the SpeechBrain ECAPA-TDNN model
+The ECAPA-TDNN model (~85 MB) is downloaded automatically from HuggingFace Hub on first run and cached in `~/.cache/huggingface/hub/`. After one run, it works fully offline.
+
+Run once with internet to populate the cache:
+```bash
+python main.py --enroll
+```
+Or pre-download without enrolling:
 ```bash
 python -c "from speechbrain.inference.speaker import EncoderClassifier; EncoderClassifier.from_hparams('speechbrain/spkrec-ecapa-voxceleb')"
 ```
 
-### 4. Enroll the owner
+> After this, you can disconnect from the internet — both Vosk and ECAPA run entirely from local files.
+
+### 4. Record enrollment samples
 Record 5+ WAV samples of the owner's voice (16kHz, mono):
 ```bash
+mkdir -p data/enrollment_wavs
 arecord -f S16_LE -r 16000 -c 1 -d 5 data/enrollment_wavs/owner_01.wav
 # Repeat for owner_02.wav … owner_05.wav
 ```
-Then run enrollment:
+
+### 5. Enroll the owner
 ```bash
 python main.py --enroll
 ```
 This generates `data/owner_embedding.npy`.
 
-### 5. Run authentication
+### 6. Run authentication
 ```bash
 python main.py
 ```
