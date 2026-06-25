@@ -5,7 +5,7 @@ audio:
   sample_rate: 48000        # Hz — Vosk and SpeechBrain both require 16kHz
   channels: 1               # Mono
   sample_width: 2           # 16-bit PCM (bytes per sample)
-  record_seconds: 3         # Duration of each recording
+  record_seconds: 5         # Duration of each recording
   temp_wav_path: "data/temp_recording.wav"
 
 vosk:
@@ -15,6 +15,9 @@ speechbrain:
   model_name: "speechbrain/spkrec-ecapa-voxceleb"  # HuggingFace pretrained ECAPA-TDNN
   embedding_path: "data/owner_embedding.npy"
   similarity_threshold: 0.75   # Cosine similarity — tune after enrollment
+
+anti_spoof:
+  hf_ratio_threshold: 0.10     # Reject audio with high-frequency energy at/above this ratio
 
 oled:
   i2c_address: 0x3C   # Default SSD1306 I2C address

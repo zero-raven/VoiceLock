@@ -2,7 +2,7 @@
 
 Offline, Raspberry Pi-based voice authentication smart lock.
 
-Combines **spoken digit challenge-response** with **ECAPA-TDNN speaker verification** — both running fully on-device, no cloud required.
+Combines **spoken digit challenge-response**, **anti-spoof detection**, and **ECAPA-TDNN speaker verification** — all running fully on-device, no cloud required.
 
 ---
 
@@ -19,6 +19,7 @@ voicelock/
 │   ├── oled_display.py        # SSD1306 OLED driver (adafruit + Pillow)
 │   ├── audio_capture.py       # Blocking microphone recorder (sounddevice)
 │   ├── digit_recognizer.py    # Vosk offline ASR → digit list
+|   ├── anti_spoof.py          # Rule-based spoof detection (HF energy ratio)
 │   ├── speaker_verifier.py    # SpeechBrain ECAPA-TDNN enroll + verify
 │   ├── auth_pipeline.py       # Orchestrates the full pipeline → AuthResult
 │   └── lock_controller.py     # GPIO relay/LED control
@@ -40,13 +41,15 @@ Generate 3-digit challenge
         ↓
 Display on OLED (SSD1306)
         ↓
-Record 3s of audio (16kHz mono)
+Record 5s of audio (16kHz mono)
+        ↓
+Anti-spoof check (HF energy ratio)
         ↓
 Vosk ASR → spoken digit list
         ↓
 SpeechBrain ECAPA-TDNN → cosine similarity
         ↓
-digits match AND similarity ≥ threshold
+digits match AND anti-spoof pass AND similarity ≥ threshold
         ↓
      GRANT / DENY
 ```
@@ -110,10 +113,11 @@ All parameters are in `config/settings.yaml`:
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `audio.record_seconds` | `3` | Recording duration |
+| `audio.record_seconds` | `5` | Recording duration |
 | `challenge.num_digits` | `3` | Digits in each challenge |
 | `speechbrain.similarity_threshold` | `0.75` | Cosine similarity cutoff |
 | `vosk.model_path` | `models/vosk-model-small-en-us` | Vosk model directory |
+| `anti_spoof.hf_ratio_threshold` | `0.10` | Max HF energy ratio before flagged as spoof |
 
 Tune `similarity_threshold` after enrollment: start at `0.75` and adjust based on false accept/reject rates.
 
